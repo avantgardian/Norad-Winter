@@ -9,4 +9,5 @@
 [node name="Node2D" type="Node2D" parent="." unique_id=1736384381]
 
 [node name="Sprite2D" type="Sprite2D" parent="Node2D" unique_id=1413820664]
+position = Vector2(548, 340)
 texture = ExtResource("1_c7s6e")
