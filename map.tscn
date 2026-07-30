@@ -1,7 +1,14 @@
-[gd_scene format=4 uid="uid://clwvqj2a11yax"]
+[gd_scene format=3 uid="uid://clwvqj2a11yax"]
 
 [ext_resource type="Texture2D" uid="uid://ccbjloabfw1e4" path="res://assets/tilesets/base.png" id="1_c7s6e"]
 [ext_resource type="Script" uid="uid://c5551u0wy61mf" path="res://map.gd" id="1_wijl4"]
+[ext_resource type="Texture2D" uid="uid://fnbnwyhudt5e" path="res://assets/backgrounds/starnight.png" id="2_e0an3"]
+
+[sub_resource type="SystemFont" id="SystemFont_e0an3"]
+
+[sub_resource type="Theme" id="Theme_p5pve"]
+default_font = SubResource("SystemFont_e0an3")
+default_font_size = 12
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wijl4"]
 texture = ExtResource("1_c7s6e")
@@ -56,32 +63,41 @@ texture = ExtResource("1_c7s6e")
 
 [sub_resource type="TileSet" id="TileSet_urblq"]
 tile_shape = 1
+tile_layout = 4
 tile_size = Vector2i(16, 8)
 sources/0 = SubResource("TileSetAtlasSource_p5pve")
 
 [node name="Map" type="Node2D" unique_id=1739573688]
+scale = Vector2(4, 4)
 script = ExtResource("1_wijl4")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=509511299]
+position = Vector2(227, -3)
+
+[node name="Sprite2D" type="Sprite2D" parent="Camera2D" unique_id=1732126583]
+position = Vector2(-5.2499084, 6.4999905)
+scale = Vector2(0.37988284, 0.37988284)
+texture = ExtResource("2_e0an3")
+
+[node name="reset dungeon" type="Button" parent="Camera2D" unique_id=1947333646]
+offset_left = 49.5
+offset_top = 54.5
+offset_right = 141.5
+offset_bottom = 79.5
+theme = SubResource("Theme_p5pve")
+text = "reset dungeon"
 
 [node name="floor" type="TileMapLayer" parent="." unique_id=1484948660]
 y_sort_enabled = true
 texture_filter = 1
-tile_map_data = PackedByteArray("AAAAAP//AAABAAAAAAABAP//AAABAAAAAAACAP//AAABAAAAAAADAP//AAABAAAAAAAEAP//AAABAAAAAAAFAP//AAABAAAAAAAGAP//AAABAAAAAAAGAAAAAAABAAAAAAAFAAAAAAABAAAAAAAEAAAAAAABAAAAAAADAAAAAAABAAAAAAACAAAAAAABAAAAAAABAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAEAAAABAAAAAAABAAEAAAABAAAAAAACAAEAAAABAAAAAAADAAEAAAABAAAAAAAEAAEAAAABAAAAAAAFAAEAAAABAAAAAAAFAAIAAAABAAAAAAAGAAEAAAABAAAAAAAGAAIAAAABAAAAAAAEAAIAAAABAAAAAAADAAIAAAABAAAAAAACAAIAAAABAAAAAAABAAIAAAABAAAAAAAAAAIAAAABAAAAAAA=")
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
 tile_set = SubResource("TileSet_e0an3")
 
 [node name="walls" type="TileMapLayer" parent="." unique_id=818492051]
 y_sort_enabled = true
 texture_filter = 1
+position = Vector2(0, -2)
+tile_map_data = PackedByteArray(0, 0, 1, 0, 255, 255, 0, 0, 2, 0, 1, 0, 0, 0)
 tile_set = SubResource("TileSet_urblq")
 
-[node name="Camera2D" type="Camera2D" parent="walls" unique_id=509511299]
-position = Vector2(227, -3)
-zoom = Vector2(2, 2)
-
-[node name="reset dungeon" type="Button" parent="walls/Camera2D" unique_id=1947333646]
-offset_left = -52.0
-offset_top = 124.0
-offset_right = 68.0
-offset_bottom = 155.0
-text = "reset dungeon"
-
-[connection signal="pressed" from="walls/Camera2D/reset dungeon" to="." method="_on_reset_dungeon_pressed"]
+[connection signal="pressed" from="Camera2D/reset dungeon" to="." method="_on_reset_dungeon_pressed"]

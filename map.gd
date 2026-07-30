@@ -24,7 +24,7 @@ func _on_reset_dungeon_pressed() -> void:
 @export var room_max_height: int = 8
 @export var room_square_chance: float = 0   # chance a room forces height = width (perfect square) instead of independent w/h
 
-@export var room_irregularity_chance: float = 1  # chance a room gets corner notch(es) carved out (L-shapes etc.) 0 min, 1 max
+@export var room_irregularity_chance: float = 0  # chance a room gets corner notch(es) carved out (L-shapes etc.) 0 min, 1 max
 @export var room_max_notches: int = 4
 @export var room_notch_min_size: int = 1
 @export var room_notch_max_size: int = 2
@@ -61,6 +61,7 @@ func generate_dungeon() -> void:
 		_paint_rooms()
 
 		if _connect_rooms():
+			build_walls()
 			_print_dungeon_data()
 			return
 
@@ -356,3 +357,86 @@ func _append_line(path: Array, from: Vector2i, to: Vector2i) -> void:
 		pos += Vector2i(sign(to.x - pos.x), sign(to.y - pos.y))
 		if not path.has(pos):
 			path.append(pos)
+
+const WALL_SOURCE_ID := 0
+
+const WALL_RULES := [
+	{
+		"atlas": Vector2i(0, 1),
+		"checks": [
+			{"offset": Vector2i(0, 0), "floor": true},
+			{"offset": Vector2i(0, -1), "floor": false},
+		],
+		"place": Vector2i(0, -1),
+	},
+	{
+		"atlas": Vector2i(1, 1),
+		"checks": [
+			{"offset": Vector2i(0, 0), "floor": true},
+			{"offset": Vector2i(1, 0), "floor": false},
+		],
+		"place": Vector2i(1, 0),
+	},
+	{
+		"atlas": Vector2i(2, 1),
+		"checks": [
+			{"offset": Vector2i(0, 0), "floor": true},
+			{"offset": Vector2i(-1, 0), "floor": false},
+			{"offset": Vector2i(0, 1), "floor": false},
+		],
+		"place": Vector2i(0, 0),
+	},
+	{
+		"atlas": Vector2i(1, 1),
+		"checks": [
+			{"offset": Vector2i(0, 0), "floor": true},
+			{"offset": Vector2i(-1, 0), "floor": false},
+		],
+		"place": Vector2i(0, 0),
+	},
+	{
+		"atlas": Vector2i(0, 1),
+		"checks": [
+			{"offset": Vector2i(0, 0), "floor": true},
+			{"offset": Vector2i(0, 1), "floor": false},
+		],
+		"place": Vector2i(0, 0),
+	},
+	{
+		"atlas": Vector2i(2, 1),
+		"checks": [
+			{"offset": Vector2i(0, 0), "floor": true},
+			{"offset": Vector2i(1, 0), "floor": true},
+			{"offset": Vector2i(0, -1), "floor": true},
+			{"offset": Vector2i(1, -1), "floor": false},
+		],
+		"place": Vector2i(1, -1),
+	},
+]
+
+
+func build_walls() -> void:
+	wall_map.clear()
+	var wall_tiles: Dictionary = {}  # pos -> {"atlas": Vector2i, "priority": int}
+
+	for floor_pos in _grid.keys():
+		for rule in WALL_RULES:
+			var passes := true
+			for check in rule.checks:
+				var check_pos: Vector2i = floor_pos + check.offset
+				var is_floor: bool = _grid.has(check_pos)
+				if is_floor != check.floor:
+					passes = false
+					break
+
+			if not passes:
+				continue
+
+			var place_pos: Vector2i = floor_pos + rule.place
+			var priority: int = rule.checks.size()
+
+			if not wall_tiles.has(place_pos) or wall_tiles[place_pos].priority <= priority:
+				wall_tiles[place_pos] = {"atlas": rule.atlas, "priority": priority}
+
+	for pos in wall_tiles.keys():
+		wall_map.set_cell(pos, WALL_SOURCE_ID, wall_tiles[pos].atlas)
