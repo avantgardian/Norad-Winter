@@ -1,5 +1,5 @@
 extends Node2D
-
+@onready var objects: Node2D = $objects
 @onready var floor_map: TileMapLayer = $floor
 @onready var wall_map: TileMapLayer = $walls
 var rooms_data: Dictionary = {}       # room_id -> Array[Vector2i] (all floor tiles in that room)
@@ -22,7 +22,7 @@ func _on_reset_dungeon_pressed() -> void:
 @export var room_max_width: int = 8
 @export var room_min_height: int = 4
 @export var room_max_height: int = 8
-@export var room_square_chance: float = 0   # chance a room forces height = width (perfect square) instead of independent w/h
+@export var room_square_chance: float = 0   # chance a room forces height = width (perfect square) instead of independent w/h  0 min, 1 max
 
 @export var room_irregularity_chance: float = 0  # chance a room gets corner notch(es) carved out (L-shapes etc.) 0 min, 1 max
 @export var room_max_notches: int = 4
@@ -38,6 +38,7 @@ func _on_reset_dungeon_pressed() -> void:
 
 const SOURCE_ID := 0
 const FLOOR_ATLAS_COORDS := Vector2i(1, 0)
+var floor_tiles = [Vector2i(1, 0),Vector2i(2, 0),Vector2i(3, 0),Vector2i(4, 0)]
 
 enum TileType { ROOM, CORRIDOR }
 
@@ -50,22 +51,27 @@ func generate_dungeon() -> void:
 	var attempt := 0
 	while attempt < max_generation_attempts:
 		attempt += 1
+		objects.clear_objects_scene()
 		floor_map.clear()
 		_grid.clear()
 		_rooms.clear()
 		_connected_pairs.clear()
 		rooms_data.clear()
 		connectors_data.clear()
-
 		_generate_rooms()
 		_paint_rooms()
-
 		if _connect_rooms():
 			build_walls()
 			_print_dungeon_data()
+			_generate_stairs()
 			return
-
 	push_error("Failed to generate a valid dungeon after %d attempts" % max_generation_attempts)
+
+func _generate_stairs():
+	var starting_tile = rooms_data[0].pick_random()
+	print(starting_tile)
+	objects.spawn_stair_up(starting_tile)
+	pass
 
 func _print_dungeon_data() -> void:
 	print("=== ROOMS ===")
@@ -123,7 +129,7 @@ func _paint_rooms() -> void:
 				if notches.has(pos):
 					continue
 				_grid[pos] = {"type": TileType.ROOM, "id": id}
-				floor_map.set_cell(pos, SOURCE_ID, FLOOR_ATLAS_COORDS)
+				floor_map.set_cell(pos, SOURCE_ID, floor_tiles.pick_random())
 				tiles.append(pos)
 		rooms_data[id] = tiles
 
@@ -239,7 +245,7 @@ func _carve_corridor(room_a_id: int, room_b_id: int, corridor_id: int) -> bool:
 			if _can_place_corridor(path, conn_a.tile, conn_b.tile):
 				for tile in path:
 					_grid[tile] = {"type": TileType.CORRIDOR, "id": corridor_id}
-					floor_map.set_cell(tile, SOURCE_ID, FLOOR_ATLAS_COORDS)
+					floor_map.set_cell(tile, SOURCE_ID, floor_tiles.pick_random())
 
 				connectors_data[corridor_id] = {
 					"room_a": {"id": room_a_id, "tile": conn_a.tile},
