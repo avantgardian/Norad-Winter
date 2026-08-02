@@ -1,6 +1,6 @@
 extends Node2D
 @onready var floor_map: TileMapLayer = $"../floor"
-@onready var y_sort_root: Node2D = $"."  # or wherever DungeonRoot actually is
+@onready var y_sort_root: Node2D = $"." 
 
 func spawn_stair_up(tile_pos: Vector2i) -> Sprite2D:
 	var sprite := Sprite2D.new()
