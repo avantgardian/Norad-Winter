@@ -1,6 +1,7 @@
 extends Node2D
 @onready var objects: Node2D = $objects
-@onready var floor_map: TileMapLayer = $floor
+@onready var navigation_region_2d: NavigationRegion2D = $NavigationRegion2D
+@onready var floor_map: TileMapLayer = $NavigationRegion2D/floor
 @onready var wall_map: TileMapLayer = $walls
 var rooms_data: Dictionary = {}       # room_id -> Array[Vector2i] (all floor tiles in that room)
 var connectors_data: Dictionary = {}  # corridor_id -> {"room_a": {id, tile}, "room_b": {id, tile}}
@@ -64,13 +65,21 @@ func generate_dungeon() -> void:
 			build_walls()
 			_print_dungeon_data()
 			_generate_stairs()
+			navigation_region_2d.create_floor_for_pathing()
 			return
 	push_error("Failed to generate a valid dungeon after %d attempts" % max_generation_attempts)
 
 func _generate_stairs():
+	### STARTING STAIRS
 	var starting_tile = rooms_data[0].pick_random()
 	print(starting_tile)
 	objects.spawn_stair_up(starting_tile)
+	Global.starting_pos = starting_tile
+	### END STAIRS
+	var end_tile = rooms_data[_rooms.size()-1].pick_random()
+	objects.spawn_stair_down(end_tile)
+	Global.end_pos = end_tile
+
 	pass
 
 func _print_dungeon_data() -> void:

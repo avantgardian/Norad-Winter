@@ -3,8 +3,13 @@
 [ext_resource type="Texture2D" uid="uid://ccbjloabfw1e4" path="res://assets/tilesets/base.png" id="1_c7s6e"]
 [ext_resource type="Script" uid="uid://c5551u0wy61mf" path="res://map.gd" id="1_wijl4"]
 [ext_resource type="Texture2D" uid="uid://fnbnwyhudt5e" path="res://assets/backgrounds/starnight.png" id="2_e0an3"]
+[ext_resource type="Script" uid="uid://82fp7cyrewxl" path="res://Global.gd" id="2_gqbix"]
+[ext_resource type="Script" uid="uid://cac7prmr5asrk" path="res://pathfinding.gd" id="3_71pa8"]
+[ext_resource type="Script" uid="uid://g8mvwl8wnqfr" path="res://navigation_region_2d.gd" id="4_05x41"]
 [ext_resource type="Texture2D" uid="uid://bwjke2eg8imcg" path="res://assets/player sprites/player1.png" id="4_p5pve"]
 [ext_resource type="Script" uid="uid://bvr576rw113b7" path="res://objects.gd" id="5_urblq"]
+[ext_resource type="Script" uid="uid://dgarmllfjoxpv" path="res://navigation_agent_2d.gd" id="7_05x41"]
+[ext_resource type="Script" uid="uid://dmt31cy3e1u8m" path="res://player.gd" id="8_oysan"]
 
 [sub_resource type="SystemFont" id="SystemFont_e0an3"]
 
@@ -12,12 +17,37 @@
 default_font = SubResource("SystemFont_e0an3")
 default_font_size = 12
 
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_71pa8"]
+parsed_geometry_type = 0
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_05x41"]
+vertices = PackedVector2Array(8, 0, 0, 4, -8, 0, 0, -4)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(0, -4, -8, 0, 0, 4, 8, 0)])
+agent_radius = 0.0
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_gqbix"]
+vertices = PackedVector2Array(8, 0, 0, 4, -8, 0, 0, -4)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(0, -4, -8, 0, 0, 4, 8, 0)])
+agent_radius = 0.0
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_oysan"]
+vertices = PackedVector2Array(8, 0, 0, 4, -8, 0, 0, -4)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(0, -4, -8, 0, 0, 4, 8, 0)])
+agent_radius = 0.0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wijl4"]
 texture = ExtResource("1_c7s6e")
 1:0/0 = 0
+1:0/0/navigation_layer_0/polygon = SubResource("NavigationPolygon_05x41")
 2:0/0 = 0
+2:0/0/navigation_layer_0/polygon = SubResource("NavigationPolygon_gqbix")
 3:0/0 = 0
+3:0/0/navigation_layer_0/polygon = SubResource("NavigationPolygon_oysan")
 4:0/0 = 0
+4:0/0/navigation_layer_0/polygon = SubResource("NavigationPolygon_oysan")
 0:1/0 = 0
 1:1/0 = 0
 2:1/0 = 0
@@ -44,6 +74,7 @@ texture = ExtResource("1_c7s6e")
 tile_shape = 1
 tile_layout = 4
 tile_size = Vector2i(16, 8)
+navigation_layer_0/layers = 1
 sources/0 = SubResource("TileSetAtlasSource_wijl4")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iw27f"]
@@ -112,10 +143,15 @@ sources/0 = SubResource("TileSetAtlasSource_p5pve")
 scale = Vector2(4, 4)
 script = ExtResource("1_wijl4")
 
+[node name="Global" type="Node2D" parent="." unique_id=189290203]
+script = ExtResource("2_gqbix")
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=509511299]
 position = Vector2(227, -3)
+zoom = Vector2(0.5, 0.5)
 
 [node name="Sprite2D" type="Sprite2D" parent="Camera2D" unique_id=1732126583]
+z_index = -2500
 position = Vector2(-5.2499084, 6.4999905)
 scale = Vector2(0.37988284, 0.37988284)
 texture = ExtResource("2_e0an3")
@@ -128,7 +164,14 @@ offset_bottom = 79.5
 theme = SubResource("Theme_p5pve")
 text = "reset dungeon"
 
-[node name="floor" type="TileMapLayer" parent="." unique_id=1484948660]
+[node name="pathfinding" type="Node2D" parent="." unique_id=32016097]
+script = ExtResource("3_71pa8")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=690678055]
+navigation_polygon = SubResource("NavigationPolygon_71pa8")
+script = ExtResource("4_05x41")
+
+[node name="floor" type="TileMapLayer" parent="NavigationRegion2D" unique_id=1484948660]
 y_sort_enabled = true
 texture_filter = 1
 tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
@@ -139,6 +182,7 @@ y_sort_enabled = true
 tile_set = SubResource("TileSet_71pa8")
 
 [node name="walls" type="TileMapLayer" parent="." unique_id=818492051]
+z_as_relative = false
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(0, -2)
@@ -151,11 +195,17 @@ script = ExtResource("5_urblq")
 
 [node name="player_group" type="Node2D" parent="." unique_id=2093304567]
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="player_group" unique_id=1523992750]
+[node name="0" type="CharacterBody2D" parent="player_group" unique_id=1523992750]
+y_sort_enabled = true
 position = Vector2(91.51535, 57.45153)
+script = ExtResource("8_oysan")
 
-[node name="Sprite2D" type="Sprite2D" parent="player_group/CharacterBody2D" unique_id=274402011]
+[node name="Sprite2D" type="Sprite2D" parent="player_group/0" unique_id=274402011]
 texture = ExtResource("4_p5pve")
 offset = Vector2(0, -8)
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="player_group/0" unique_id=1618445912]
+debug_enabled = true
+script = ExtResource("7_05x41")
 
 [connection signal="pressed" from="Camera2D/reset dungeon" to="." method="_on_reset_dungeon_pressed"]

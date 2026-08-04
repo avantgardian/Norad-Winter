@@ -14,6 +14,10 @@ config/name="Norad Winter"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Global="*uid://82fp7cyrewxl"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
