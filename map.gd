@@ -61,18 +61,26 @@ func generate_dungeon() -> void:
 		connectors_data.clear()
 		_generate_rooms()
 		_paint_rooms()
-		if _connect_rooms():
+		if _connect_rooms(): #### DUNGEON COMPLETED SUCCESFULLY
 			build_walls()
 			_print_dungeon_data()
 			_generate_stairs()
 			navigation_region_2d.create_floor_for_pathing()
+			teleport_player_to_start()
+			start_moving_player_0()
 			return
 	push_error("Failed to generate a valid dungeon after %d attempts" % max_generation_attempts)
+
+func start_moving_player_0():
+	$"player_group/0".start_moving_to_stairs()
+
+func teleport_player_to_start():
+	var player0 = $"player_group/0"
+	player0.position = floor_map.map_to_local(Global.starting_pos)
 
 func _generate_stairs():
 	### STARTING STAIRS
 	var starting_tile = rooms_data[0].pick_random()
-	print(starting_tile)
 	objects.spawn_stair_up(starting_tile)
 	Global.starting_pos = starting_tile
 	### END STAIRS
@@ -80,7 +88,6 @@ func _generate_stairs():
 	objects.spawn_stair_down(end_tile)
 	Global.end_pos = end_tile
 
-	pass
 
 func _print_dungeon_data() -> void:
 	print("=== ROOMS ===")
